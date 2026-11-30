@@ -1,6 +1,6 @@
 "use client";
 import { CATEGORIES, cn, decadeLabel } from "@/lib/utils";
-import { useTimelineStore } from "@/lib/store";
+import { useUI } from "@/lib/store";
 import type { Category } from "@/lib/types";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 
 // Category chips, keyword/year search and jump-to-decade quick nav.
 export default function Filter({ decades, allDecades, onJump }: Props) {
-  const { categories, query, toggleCategory, clearCategories, setQuery, activeDecade } = useTimelineStore();
+  const { categories, query, toggleCategory, clearCategories, setQuery, activeDecade } = useUI();
 
   return (
     <div className="sticky top-14 z-40 glass rounded-2xl p-3 sm:p-4 space-y-3">

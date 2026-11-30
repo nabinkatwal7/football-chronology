@@ -3,7 +3,7 @@ import { useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { timeline } from "@/data/timeline";
-import { useTimelineStore } from "@/lib/store";
+import { useUI } from "@/lib/store";
 import { decadeOf, getDecades, matchesQuery } from "@/lib/utils";
 import TimelineCard from "./TimelineCard";
 import Filter from "./Filter";
@@ -14,7 +14,7 @@ const AccentScene = dynamic(() => import("./ThreeScene").then((m) => m.AccentSce
 const allDecades = getDecades(timeline);
 
 export default function Timeline() {
-  const { categories, query, activeDecade } = useTimelineStore();
+  const { categories, query, activeDecade } = useUI();
   const sectionRef = useRef<HTMLElement>(null);
 
   // Scroll progress through the timeline section → progress bar + side indicator.

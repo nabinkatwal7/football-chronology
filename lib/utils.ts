@@ -1,4 +1,4 @@
-import type { Category, CategoryMeta, TimelineEvent } from "./types";
+import type { Category, CategoryMeta, Club, TimelineEvent } from "./types";
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -25,4 +25,16 @@ export function matchesQuery(e: TimelineEvent, q: string): boolean {
   const s = q.trim().toLowerCase();
   if (!s) return true;
   return [String(e.year), e.title, e.description, e.category].some((f) => f.toLowerCase().includes(s));
+}
+
+/** "#a50044" -> "165 0 68" (the space-separated form Tailwind's rgb(var(--x) / <alpha>) expects). */
+export function hexToRgb(hex: string): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+}
+
+/** CSS that re-skins the whole UI for a club. Injected by app/[club]/layout.tsx. */
+export function themeCss(club: Club): string {
+  const t = club.theme;
+  return `:root{--club:${hexToRgb(t.primary)};--club-light:${hexToRgb(t.primaryLight)};--club-secondary:${hexToRgb(t.secondary)};--club-accent:${hexToRgb(t.accent)};}`;
 }

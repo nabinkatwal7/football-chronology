@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --club: 212 32 47; --club-light: 255 70 85; --club-secondary: 255 255 255; --club-accent: 245 196 81;
   --bg: #f6f4f1;
   --fg: #14141f;
   --muted: #5b5b6b;

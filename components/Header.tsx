@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { club } from "@/data/club";
-import { useTimelineStore } from "@/lib/store";
+import { useUI } from "@/lib/store";
 import { cn, decadeLabel } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
 
@@ -11,7 +11,7 @@ import ThemeToggle from "./ThemeToggle";
 // (the "sticky mini-header"), driven by the store which TimelineCard updates.
 export default function Header() {
   const pathname = usePathname();
-  const decade = useTimelineStore((s) => s.activeDecade);
+  const decade = useUI((s) => s.activeDecade);
   const links = [{ href: "/", label: "Timeline" }, { href: "/decades", label: "Decades" }];
 
   return (

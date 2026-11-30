@@ -1,17 +1,32 @@
-// Simple SVG club crest (shield + hawk-ish chevron). Replace with the real badge in /public.
-export default function Crest({ size = 96 }: { size?: number }) {
+import type { Club } from "@/lib/types";
+
+// Stylised SVG shield painted from the club theme. A stand-in: real badges are registered trademarks.
+export default function Crest({ club, size = 96 }: { club: Club; size?: number }) {
+  const t = club.theme;
+  const id = `clip-${club.slug}`;
+  const path = "M50 3 L95 14 V58 C95 85 72 104 50 112 C28 104 5 85 5 58 V14 Z";
   return (
-    <svg width={size} height={size * 1.15} viewBox="0 0 100 115" role="img" aria-label="Redmoor United crest">
-      <defs>
-        <linearGradient id="crestg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff4655" />
-          <stop offset="1" stopColor="#8e0f1b" />
-        </linearGradient>
-      </defs>
-      <path d="M50 3 L95 18 V58 C95 85 72 104 50 112 C28 104 5 85 5 58 V18 Z" fill="url(#crestg)" stroke="#fff" strokeWidth="4" />
-      <path d="M22 40 L50 28 L78 40 L50 82 Z" fill="#fff" opacity=".95" />
-      <path d="M36 42 L50 36 L64 42 L50 66 Z" fill="#d4202f" />
-      <circle cx="50" cy="20" r="4" fill="#f5c451" />
+    <svg width={size} height={size * 1.15} viewBox="0 0 100 115" role="img" aria-label={`${club.shortName} crest (stylised)`}>
+      <defs><clipPath id={id}><path d={path} /></clipPath></defs>
+      <g clipPath={`url(#${id})`}>
+        {t.crest.style === "stripes" ? (
+          <>
+            <rect width="100" height="115" fill={t.secondary} />
+            {[0, 2, 4, 6].map((i) => <rect key={i} x={i * 12.5} y="48" width="12.5" height="70" fill={t.primary} />)}
+            <rect width="100" height="14" fill={t.accent} />
+            <rect y="14" width="50" height="34" fill={t.primary} />
+            <text x="50" y="82" textAnchor="middle" fontSize="26" fontWeight="800" fill="#fff" fontFamily="sans-serif">{t.crest.initials}</text>
+          </>
+        ) : (
+          <>
+            <rect width="100" height="115" fill="#f7f7fb" />
+            <rect y="50" width="100" height="18" fill={t.primary} />
+            <path d="M28 36 V16 L39 26 L50 8 L61 26 L72 16 V36 Z" fill={t.accent} />
+            <text x="50" y="95" textAnchor="middle" fontSize="30" fontWeight="800" fill={t.primary} fontFamily="sans-serif">{t.crest.initials}</text>
+          </>
+        )}
+      </g>
+      <path d={path} fill="none" stroke={t.accent} strokeWidth="4" />
     </svg>
   );
 }

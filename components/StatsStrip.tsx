@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import { club } from "@/data/club";
-import { timeline } from "@/data/timeline";
+import type { Club } from "@/lib/types";
 
 function Counter({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -10,8 +9,7 @@ function Counter({ to }: { to: number }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return setN(to);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(to);
     const start = performance.now();
     let raf = 0;
     const tick = (t: number) => {
@@ -25,15 +23,10 @@ function Counter({ to }: { to: number }) {
   return <span ref={ref}>{n.toLocaleString()}</span>;
 }
 
-export default function StatsStrip() {
-  const stats = [
-    { label: "Years of history", value: new Date().getFullYear() - club.founded },
-    { label: "Major trophies", value: timeline.filter((e) => e.category === "trophy").length },
-    { label: "Milestones", value: timeline.length },
-    { label: "Stadium capacity", value: club.capacity },
-  ];
+export default function StatsStrip({ club }: { club: Club }) {
+  const stats = [{ label: "Years of history", value: new Date().getFullYear() - club.founded }, ...club.honours];
   return (
-    <section aria-label="Club statistics" className="mx-auto max-w-6xl px-4 -mt-10 relative z-10">
+    <section aria-label="Club statistics" className="relative z-10 mx-auto max-w-6xl px-4 -mt-10">
       <dl className="glass rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10">
         {stats.map((s) => (
           <div key={s.label} className="py-6 text-center">

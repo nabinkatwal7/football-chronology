@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { TimelineEvent } from "@/lib/types";
 import { CATEGORIES, cn, decadeOf } from "@/lib/utils";
-import { useTimelineStore } from "@/lib/store";
+import { useUI } from "@/lib/store";
 
 interface Props {
   event: TimelineEvent;
@@ -15,7 +15,7 @@ export default function TimelineCard({ event: e, index, anchorId }: Props) {
   const meta = CATEGORIES[e.category];
   const left = index % 2 === 0;
   const ref = useRef<HTMLLIElement>(null);
-  const setActiveDecade = useTimelineStore((s) => s.setActiveDecade);
+  const setActiveDecade = useUI((s) => s.setActiveDecade);
   const decade = decadeOf(e.year);
 
   // Report the decade when this card crosses the viewport's middle band.
