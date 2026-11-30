@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getClub } from "@/data/clubs";
+import { withRemote } from "@/lib/remote";
 import DecadeGrid from "@/components/DecadeGrid";
 import AmbientLoader from "@/components/AmbientLoader";
 
@@ -9,9 +10,10 @@ export function generateMetadata({ params }: { params: { club: string } }): Meta
   return { title: club ? `Decades — ${club.shortName}` : "Decades" };
 }
 
-export default function DecadesPage({ params }: { params: { club: string } }) {
-  const club = getClub(params.club);
-  if (!club) notFound();
+export default async function DecadesPage({ params }: { params: { club: string } }) {
+  const base = getClub(params.club);
+  if (!base) notFound();
+  const club = await withRemote(base);
   return (
     <div className="relative mx-auto max-w-6xl px-4 pt-28">
       <AmbientLoader club={club} />

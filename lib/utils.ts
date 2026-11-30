@@ -38,3 +38,6 @@ export function themeCss(club: Club): string {
   const t = club.theme;
   return `:root{--club:${hexToRgb(t.primary)};--club-light:${hexToRgb(t.primaryLight)};--club-secondary:${hexToRgb(t.secondary)};--club-accent:${hexToRgb(t.accent)};}`;
 }
+
+/** Browser-safe URL for a remote image, routed through our proxy (the CDN sends no CORS headers, which WebGL textures need). */
+export const assetUrl = (u: string) => `/api/asset?u=${encodeURIComponent(u)}`;

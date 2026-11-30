@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { clubs, getClub } from "@/data/clubs";
+import { withRemote } from "@/lib/remote";
 import { themeCss } from "@/lib/utils";
+import Footer from "@/components/Footer";
 
 // One route tree for every club: /real-madrid, /barcelona, ... generated from the registry.
 export const dynamicParams = false;
@@ -16,14 +18,16 @@ export function generateMetadata({ params }: { params: { club: string } }): Meta
     : {};
 }
 
-export default function ClubLayout({ children, params }: { children: React.ReactNode; params: { club: string } }) {
-  const club = getClub(params.club);
-  if (!club) notFound();
+export default async function ClubLayout({ children, params }: { children: React.ReactNode; params: { club: string } }) {
+  const base = getClub(params.club);
+  if (!base) notFound();
+  const club = await withRemote(base); // adds badge/fanart/kit/bio from TheSportsDB (cached; null-safe)
   return (
     <>
       {/* Re-skins every `bg-club` / `text-club-light` utility for this club */}
       <style dangerouslySetInnerHTML={{ __html: themeCss(club) }} />
       {children}
+      <Footer club={club} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { Club } from "@/lib/types";
+import { assetUrl } from "@/lib/utils";
 
 /** Shield outline shared by the extruded body and the textured front face. */
 function shieldShape() {
@@ -56,8 +57,54 @@ function paintCrest(club: Club): THREE.CanvasTexture {
   return t;
 }
 
-/** A thick 3D shield: gold-bevelled extruded body with a painted front face. */
+/** Load the club's real badge as a texture (via the same-origin proxy). Null until loaded, or forever if it fails. */
+function useBadgeTexture(url?: string) {
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    new THREE.TextureLoader().load(
+      assetUrl(url),
+      (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (alive) setTex(t); },
+      undefined,
+      () => {}
+    );
+    return () => { alive = false; };
+  }, [url]);
+  return tex;
+}
+
+/**
+ * Real badge: a stack of alpha-tested planes gives the flat PNG a little physical thickness
+ * and a visible edge as it spins.
+ */
+function BadgeSlab({ tex }: { tex: THREE.Texture }) {
+  const img = tex.image as { width: number; height: number };
+  const h = 3, w = h * (img.width / img.height);
+  const layers = [-0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12];
+  return (
+    <group>
+      {layers.map((z, i) => (
+        <mesh key={z} position={[0, 0.1, z]}>
+          <planeGeometry args={[w, h]} />
+          <meshStandardMaterial
+            map={tex} alphaTest={0.5} side={THREE.DoubleSide} roughness={0.4} metalness={0.2}
+            emissive="#ffffff" emissiveMap={tex} emissiveIntensity={i === layers.length - 1 ? 0.25 : 0.05}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** A 3D crest: the real badge when available, otherwise a gold-bevelled shield with a painted face. */
 export function Crest3D({ club }: { club: Club }) {
+  const badge = useBadgeTexture(club.remote?.badge);
+  return badge ? <BadgeSlab tex={badge} /> : <PaintedShield club={club} />;
+}
+
+/** Fallback: a thick 3D shield, gold-bevelled extruded body with a painted front face. */
+function PaintedShield({ club }: { club: Club }) {
   const { body, front, texture } = useMemo(() => {
     const shape = shieldShape();
     const body = new THREE.ExtrudeGeometry(shape, {

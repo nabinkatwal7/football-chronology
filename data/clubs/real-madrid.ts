@@ -4,6 +4,7 @@ import type { Club } from "@/lib/types";
 // Crest is a stylised stand-in (the real badge is a registered trademark).
 export const realMadrid: Club = {
   slug: "real-madrid",
+  sportsDbId: "133738",
   name: "Real Madrid Club de Fútbol",
   shortName: "Real Madrid",
   founded: 1902,

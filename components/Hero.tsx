@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import type { Club } from "@/lib/types";
 import Crest from "./Crest";
+import { assetUrl } from "@/lib/utils";
 
 // Lazy-load the 3D stadium client-side only; the tinted block is the fallback while it loads.
 const ClubHeroScene = dynamic(() => import("./three/ClubHeroScene"), {
@@ -14,6 +15,11 @@ const ClubHeroScene = dynamic(() => import("./three/ClubHeroScene"), {
 export default function Hero({ club }: { club: Club }) {
   return (
     <section className="relative min-h-screen grid place-items-center overflow-hidden pt-14 text-white bg-[#05060a]">
+      {club.remote?.fanart[0] && (
+        // Real stadium/fan photo from the API, dimmed, showing through the transparent 3D canvas.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={assetUrl(club.remote.fanart[0])} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-40" />
+      )}
       <ClubHeroScene club={club} />
       <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/50 via-transparent to-black/70" />
 

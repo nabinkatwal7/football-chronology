@@ -4,6 +4,7 @@ import type { Club } from "@/lib/types";
 // Crest is a stylised stand-in (the real badge is a registered trademark).
 export const barcelona: Club = {
   slug: "barcelona",
+  sportsDbId: "133739",
   name: "Futbol Club Barcelona",
   shortName: "FC Barcelona",
   founded: 1899,

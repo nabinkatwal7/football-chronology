@@ -30,10 +30,26 @@ export interface ClubTheme {
   crest: { style: "stripes" | "band"; initials: string };
 }
 
+/** Live data from TheSportsDB (free API). Every field is optional; the UI falls back to local data. */
+export interface RemoteTeam {
+  badge?: string;
+  logo?: string;
+  banner?: string;
+  fanart: string[];
+  equipment?: string; // kit image
+  description?: string;
+  website?: string;
+  formedYear?: number;
+  stadium?: string;
+  stadiumCapacity?: number;
+}
+
 export interface Honour { label: string; value: number }
 
 export interface Club {
   slug: string;
+  /** TheSportsDB team id, used to pull badge, fanart, kit and bio. */
+  sportsDbId: string;
   name: string;
   shortName: string;
   founded: number;
@@ -48,4 +64,6 @@ export interface Club {
   honours: Honour[];
   theme: ClubTheme;
   events: TimelineEvent[];
+  /** Filled at request time by lib/remote.ts; absent if the API is unreachable. */
+  remote?: RemoteTeam;
 }

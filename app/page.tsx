@@ -1,5 +1,8 @@
 import Landing from "@/components/Landing";
+import { clubs } from "@/data/clubs";
+import { withRemoteAll } from "@/lib/remote";
 
-export default function Home() {
-  return <Landing />;
+export default async function Home() {
+  const withData = await withRemoteAll(clubs); // badges for the 3D crests and cards
+  return <Landing clubs={withData} />;
 }

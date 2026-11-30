@@ -1,7 +1,29 @@
+"use client";
+import { useState } from "react";
 import type { Club } from "@/lib/types";
+import { assetUrl } from "@/lib/utils";
 
-// Stylised SVG shield painted from the club theme. A stand-in: real badges are registered trademarks.
+// Shows the club's real badge from TheSportsDB when available; otherwise (or if it fails to
+// load) a stylised SVG shield painted from the club theme.
 export default function Crest({ club, size = 96 }: { club: Club; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const badge = club.remote?.badge;
+
+  if (badge && !failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={assetUrl(badge)}
+        alt={`${club.shortName} badge`}
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,.5)]"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
   const t = club.theme;
   const id = `clip-${club.slug}`;
   const path = "M50 3 L95 14 V58 C95 85 72 104 50 112 C28 104 5 85 5 58 V14 Z";

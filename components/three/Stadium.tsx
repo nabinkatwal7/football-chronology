@@ -89,14 +89,14 @@ function Roof({ accent }: { accent: string }) {
     };
     const k = 1 + ROWS * 0.032;
     const shape = new THREE.Shape(ring((PITCH_W / 2 + 0.9) * k + 0.8, (PITCH_H / 2 + 0.8) * k + 0.8));
-    shape.holes.push(new THREE.Path(ring((PITCH_W / 2 + 0.9) * 1.55, (PITCH_H / 2 + 0.8) * 1.55, true)));
+    shape.holes.push(new THREE.Path(ring((PITCH_W / 2 + 0.9) * 1.7, (PITCH_H / 2 + 0.8) * 1.7, true)));
     const g = new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: false });
     g.rotateX(-Math.PI / 2);
     return g;
   }, []);
   return (
     <mesh geometry={geo} position={[0, 3.35, 0]}>
-      <meshStandardMaterial color="#161922" metalness={0.5} roughness={0.6} emissive={accent} emissiveIntensity={0.08} side={THREE.DoubleSide} />
+      <meshStandardMaterial color="#0d1017" metalness={0.2} roughness={0.9} emissive={accent} emissiveIntensity={0.02} side={THREE.DoubleSide} />
     </mesh>
   );
 }

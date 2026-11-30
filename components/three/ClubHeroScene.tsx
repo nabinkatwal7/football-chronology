@@ -17,9 +17,9 @@ function CameraRig({ reduced }: { reduced: boolean }) {
   useFrame(({ camera, pointer, clock }) => {
     const s = Math.min(window.scrollY / window.innerHeight, 1.2); // 0 at top → ~1 once hero is scrolled past
     const a = reduced ? 0.6 : clock.elapsedTime * 0.07 + pointer.x * 0.25 + 0.4;
-    const r = 15.5 - s * 3;
-    camera.position.set(Math.sin(a) * r, 6.2 + s * 5 + pointer.y * 0.6, Math.cos(a) * r);
-    camera.lookAt(0, 1.2, 0);
+    const r = 17 - s * 3;
+    camera.position.set(Math.sin(a) * r, 9 + s * 5 + pointer.y * 0.6, Math.cos(a) * r);
+    camera.lookAt(0, 0.5, 0);
   });
   return null;
 }
@@ -34,8 +34,7 @@ export default function ClubHeroScene({ club }: { club: Club }) {
 
   return (
     <div ref={ref} className="absolute inset-0" aria-hidden>
-      <Canvas dpr={[1, 1.5]} frameloop={on ? "always" : "never"} camera={{ position: [0, 6.5, 15.5], fov: 50 }} gl={{ antialias: false }}>
-        <color attach="background" args={["#05060a"]} />
+      <Canvas dpr={[1, 1.5]} frameloop={on ? "always" : "never"} camera={{ position: [0, 6.5, 15.5], fov: 50 }} gl={{ antialias: false, alpha: true }}>
         <fog attach="fog" args={["#05060a", 18, 48]} />
         <Suspense fallback={null}>
           <ambientLight intensity={0.35} />

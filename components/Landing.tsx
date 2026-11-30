@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { clubs } from "@/data/clubs";
+import type { Club } from "@/lib/types";
 import { useUI } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import Crest from "./Crest";
@@ -12,7 +12,7 @@ const LandingScene = dynamic(() => import("./three/LandingScene"), { ssr: false 
 
 // Full-screen 3D club selector. The HTML cards are real links (keyboard/screen-reader/mobile
 // friendly) and share hover state with the 3D crests through the store.
-export default function Landing() {
+export default function Landing({ clubs }: { clubs: Club[] }) {
   const router = useRouter();
   const hovered = useUI((s) => s.hoveredClub);
   const setHovered = useUI((s) => s.setHoveredClub);
@@ -54,6 +54,7 @@ export default function Landing() {
             </li>
           ))}
         </ul>
+        <p className="text-xs text-white/60 pointer-events-auto">Independent fan project, not affiliated with any club. Badges and bios from TheSportsDB.</p>
       </div>
     </div>
   );

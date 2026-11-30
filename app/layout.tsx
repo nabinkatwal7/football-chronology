@@ -3,7 +3,6 @@ import { Inter, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -29,7 +28,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Header />
         <main id="main">{children}</main>
-        <Footer />
         <BackToTop />
       </body>
     </html>
