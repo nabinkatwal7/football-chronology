@@ -1,13 +1,5 @@
-import Hero from "@/components/Hero";
-import StatsStrip from "@/components/StatsStrip";
-import Timeline from "@/components/Timeline";
+import Landing from "@/components/Landing";
 
 export default function Home() {
-  return (
-    <>
-      <Hero />
-      <StatsStrip />
-      <Timeline />
-    </>
-  );
+  return <Landing />;
 }

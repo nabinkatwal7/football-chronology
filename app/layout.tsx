@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Bebas_Neue } from "next/font/google";
 import "./globals.css";
-import { club } from "@/data/club";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
@@ -10,8 +10,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas" });
 
 export const metadata: Metadata = {
-  title: `${club.shortName} — Club Chronology`,
-  description: `Interactive history of ${club.name}, ${club.founded} to today.`,
+  title: "Football Chronicles",
+  description: "Interactive 3D chronologies of the world's great football clubs.",
 };
 
 // Default to dark; the inline script applies a saved preference before paint to avoid a flash.

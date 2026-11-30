@@ -96,7 +96,7 @@ function Roof({ accent }: { accent: string }) {
   }, []);
   return (
     <mesh geometry={geo} position={[0, 3.35, 0]}>
-      <meshStandardMaterial color="#1a1d26" metalness={0.8} roughness={0.35} emissive={accent} emissiveIntensity={0.08} side={THREE.DoubleSide} />
+      <meshStandardMaterial color="#161922" metalness={0.5} roughness={0.6} emissive={accent} emissiveIntensity={0.08} side={THREE.DoubleSide} />
     </mesh>
   );
 }

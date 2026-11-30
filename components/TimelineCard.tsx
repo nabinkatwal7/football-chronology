@@ -16,18 +16,23 @@ export default function TimelineCard({ event: e, index, anchorId }: Props) {
   const left = index % 2 === 0;
   const ref = useRef<HTMLLIElement>(null);
   const setActiveDecade = useUI((s) => s.setActiveDecade);
+  const setActiveEventId = useUI((s) => s.setActiveEventId);
   const decade = decadeOf(e.year);
 
-  // Report the decade when this card crosses the viewport's middle band.
+  // When this card crosses the viewport's middle band, publish its decade (header) and id (3D tunnel camera).
   useEffect(() => {
     if (!ref.current) return;
     const io = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && setActiveDecade(decade),
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setActiveDecade(decade);
+        setActiveEventId(e.id);
+      },
       { rootMargin: "-45% 0px -45% 0px" }
     );
     io.observe(ref.current);
     return () => io.disconnect();
-  }, [decade, setActiveDecade]);
+  }, [decade, e.id, setActiveDecade, setActiveEventId]);
 
   return (
     <li ref={ref} id={anchorId} className="relative scroll-mt-64 md:grid md:grid-cols-2 md:gap-16 pl-12 md:pl-0">

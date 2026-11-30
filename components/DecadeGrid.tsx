@@ -1,19 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { timeline } from "@/data/timeline";
+import type { Club } from "@/lib/types";
 import { CATEGORIES, decadeLabel, decadeOf, getDecades } from "@/lib/utils";
 
-const decades = getDecades(timeline);
-
 // Grid of decade cards; clicking one expands it (full row) to list that decade's events.
-export default function DecadeGrid() {
+export default function DecadeGrid({ club }: { club: Club }) {
   const [open, setOpen] = useState<number | null>(null);
+  const decades = useMemo(() => getDecades(club.events), [club]);
 
   return (
-    <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <ul className="relative z-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {decades.map((d) => {
-        const events = timeline.filter((e) => decadeOf(e.year) === d);
+        const events = club.events.filter((e) => decadeOf(e.year) === d);
         const trophies = events.filter((e) => e.category === "trophy").length;
         const isOpen = open === d;
         return (

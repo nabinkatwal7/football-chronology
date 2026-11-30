@@ -43,7 +43,7 @@ export default function ClubHeroScene({ club }: { club: Club }) {
           <StudioEnv />
           <Stadium theme={club.theme} />
           <Float speed={reduced ? 0 : 1.5} floatIntensity={0.8}>
-            <group position={[0, 2.6, 0]}><Football radius={0.55} spin={!reduced} /></group>
+            <group position={[4.2, 2.4, 1.5]}><Football radius={0.55} spin={!reduced} /></group>
           </Float>
           <Confetti colors={confettiColors} spread={spread} animate={!reduced} count={320} />
           <Starfield count={900} center={starCenter} size={starSize} />
