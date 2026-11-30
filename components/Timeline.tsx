@@ -30,7 +30,11 @@ export default function Timeline() {
   // First event id per decade, used as jump-target anchors.
   const anchors = useMemo(() => {
     const m = new Map<string, number>();
-    events.forEach((e) => { const d = decadeOf(e.year); if (!m.has(e.id) && ![...m.values()].includes(d)) m.set(e.id, d); });
+    const seen = new Set<number>();
+    events.forEach((e) => {
+      const d = decadeOf(e.year);
+      if (!seen.has(d)) { seen.add(d); m.set(e.id, d); }
+    });
     return m;
   }, [events]);
 
