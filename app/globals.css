@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f6f4f1;
+  --fg: #14141f;
+  --muted: #5b5b6b;
+  --card: rgba(255, 255, 255, 0.75);
+  --border: rgba(20, 20, 31, 0.12);
+}
+.dark {
+  --bg: #07070b;
+  --fg: #f4f4f7;
+  --muted: #a1a1b3;
+  --card: rgba(255, 255, 255, 0.045);
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+
+/* Glassmorphism card base */
+.glass {
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-muted { color: var(--muted); }
+
+:focus-visible { outline: 2px solid #ff4655; outline-offset: 3px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
