@@ -7,10 +7,10 @@ import { decadeOf, getDecades, matchesQuery } from "@/lib/utils";
 import Filter from "./Filter";
 import EventPanel from "./EventPanel";
 
-// The 3D "Chronoverse" (client-only, lazy). See three/Chronoverse.tsx.
-const Chronoverse = dynamic(() => import("./three/Chronoverse"), {
+// The 3D "Tree of Time" (client-only, lazy). See three/TimeTree.tsx.
+const TimeTree = dynamic(() => import("./three/TimeTree"), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 grid place-items-center text-white/60 animate-pulse">Loading the Chronoverse…</div>,
+  loading: () => <div className="absolute inset-0 grid place-items-center text-white/60 animate-pulse">Growing the tree…</div>,
 });
 
 const TOUR_MS = 5500;
@@ -23,6 +23,7 @@ export default function Timeline({ club }: { club: Club }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [tour, setTour] = useState(false);
   const [homeToken, setHomeToken] = useState(0);
+  const [regrowToken, setRegrowToken] = useState(0);
   const [zoomEnabled, setZoomEnabled] = useState(false);
 
   // Clean filters for each club.
@@ -83,9 +84,9 @@ export default function Timeline({ club }: { club: Club }) {
   return (
     <section id="timeline" className="relative z-10 mx-auto max-w-6xl px-4 pt-24" aria-label={`${club.shortName} timeline`}>
       <div className="text-center mb-8">
-        <h2 className="font-display text-6xl sm:text-7xl">The Chronoverse</h2>
+        <h2 className="font-display text-6xl sm:text-7xl">The Tree of Time</h2>
         <p className="text-muted max-w-2xl mx-auto">
-          {club.shortName}&apos;s history as a galaxy. The badge is the core; time flows outward, and each category is a spiral arm.
+          {club.shortName}&apos;s history grows as a tree: the founding at the roots, today in the crown, one branch for every milestone.
           {" "}{events.length} of {club.events.length} milestones shown.
         </p>
       </div>
@@ -101,7 +102,7 @@ export default function Timeline({ club }: { club: Club }) {
         onPointerLeave={() => setZoomEnabled(false)}
         className="relative mt-4 h-[78vh] min-h-[560px] rounded-2xl overflow-hidden border border-white/10 bg-[#05060a] text-white"
       >
-        <Chronoverse
+        <TimeTree
           club={club}
           events={club.events}
           matchIds={matchIds}
@@ -109,6 +110,7 @@ export default function Timeline({ club }: { club: Club }) {
           onSelect={select}
           tour={tour}
           homeToken={homeToken}
+          regrowToken={regrowToken}
           zoomEnabled={zoomEnabled}
         />
 
@@ -127,6 +129,13 @@ export default function Timeline({ club }: { club: Club }) {
             style={{ background: "rgba(8,9,14,.7)" }}
           >
             ⟲ Overview
+          </button>
+          <button
+            onClick={() => { setActiveId(null); setTour(false); setHomeToken((n) => n + 1); setRegrowToken((n) => n + 1); }}
+            className="px-4 py-2 rounded-full text-sm backdrop-blur-xl border border-white/15 hover:bg-white/10 transition"
+            style={{ background: "rgba(8,9,14,.7)" }}
+          >
+            🌱 Regrow
           </button>
         </div>
         <p className="absolute top-3 left-3 z-20 text-xs text-white/60 max-w-[12rem] pointer-events-none">
