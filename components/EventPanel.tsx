@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Detail card for the event selected in the Chronoverse. Chronological prev/next keeps a linear reading path available. */
+/** Detail card for the event selected on the Tree of Time. Chronological prev/next keeps a linear reading path available. */
 export default function EventPanel({ event: e, index, total, onPrev, onNext, onClose }: Props) {
   const meta = e ? CATEGORIES[e.category] : null;
   return (

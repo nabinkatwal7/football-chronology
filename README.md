@@ -18,10 +18,11 @@ Optional: `SPORTSDB_KEY=...` in `.env.local` to use your own TheSportsDB key (de
 ```
 data/clubs/<slug>.ts     one file per club: theme, honours, ~30 curated events, TheSportsDB id
 data/clubs/index.ts      registry — routes, theming, static params, landing page all derive from it
+lib/tree.ts              procedural tree geometry (trunk, roots, golden-angle branches, tapered tubes)
 lib/remote.ts            TheSportsDB client (badge, fanart, kit, bio); cached 24h, null-safe
 app/api/asset/route.ts   allow-listed image proxy (the CDN has no CORS headers; WebGL textures need them)
 app/page.tsx             3D club selector            -> components/three/LandingScene
-app/[club]/page.tsx      hero + stats + about + Chronoverse
+app/[club]/page.tsx      hero + stats + about + Tree of Time
 app/[club]/decades       decade grid
 app/[club]/layout.tsx    injects the club's CSS colour variables, footer, 404 for unknown clubs
 components/three/        3D parts and scenes (see below)
@@ -31,7 +32,7 @@ components/three/        3D parts and scenes (see below)
 
 | Scene | What it does |
 | --- | --- |
-| `Chronoverse` (timeline) | The history as a navigable spiral galaxy, not a scroll effect. The club badge is the core, time flows outward, each category is a spiral arm, decade rings mark the years, and a glowing thread winds through all events in order with a comet riding it. Orbit by dragging, click an object to fly to it, play a guided tour, or use arrow keys. Filters shrink non-matching objects. |
+| `TimeTree` (timeline) | **The Tree of Time.** A luminous tree at night over a mirror pool. Time is height: founding at the roots, today in the crown. Each milestone is a branch that sprouts at its year (golden-angle spiral) and bears a glowing fruit: gold cups for titles, real footballs for players, gems/lanterns for the rest. Growth is a shader (a grow front discards fragments, so the tree really grows up the trunk), sap veins flow up the bark, ~2,000 leaves are one instanced mesh that glows with bloom, plus fireflies and drifting petals. Orbit, click a fruit to fly to it, play a guided tour that climbs the tree, or regrow it. Filters dim non-matching fruit. |
 | `ClubHeroScene` | Two switchable views. **On the pitch:** a real stadium HDRI with projected ground, the real PBR football, a trophy on a marble plinth, a regulation goal with net, waving club flags, contact shadows. **Stadium view:** procedural bowl with ~7,000 instanced seats, ~3,000 spectators doing a wave, floodlights, floating scoreboard. |
 | `LandingScene` | One spinning 3D badge per club (real badge as a layered slab), orbiting ball, confetti, bloom. Hover/click shared with the HTML cards. |
 | `AmbientScene` | Stars, confetti, floating trophy and real ball behind the decades page. |

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
-import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { EffectComposer, Bloom, Vignette, Noise } from "@react-three/postprocessing";
 
 export function useReducedMotion() {
   const [r, setR] = useState(false);
@@ -62,10 +62,12 @@ export function HdriEnv({ file, background = false, ground = false, intensity = 
 }
 
 /** Bloom post-processing; only bright (emissive) materials glow. */
-export function Glow({ intensity = 0.9, threshold = 0.65 }: { intensity?: number; threshold?: number }) {
+export function Glow({ intensity = 0.9, threshold = 0.65, cinematic = false }: { intensity?: number; threshold?: number; cinematic?: boolean }) {
   return (
     <EffectComposer multisampling={0}>
       <Bloom intensity={intensity} luminanceThreshold={threshold} luminanceSmoothing={0.2} mipmapBlur />
+      {cinematic ? <Vignette offset={0.25} darkness={0.75} /> : <></>}
+      {cinematic ? <Noise opacity={0.04} /> : <></>}
     </EffectComposer>
   );
 }

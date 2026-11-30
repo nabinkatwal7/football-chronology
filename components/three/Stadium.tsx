@@ -107,7 +107,7 @@ function Roof({ accent }: { accent: string }) {
   );
 }
 
-function Floodlight({ position, color }: { position: [number, number, number]; color: string }) {
+export function Floodlight({ position, color }: { position: [number, number, number]; color: string }) {
   const beam = useRef<THREE.Mesh>(null!);
   const cone = useMemo(() => {
     const g = new THREE.ConeGeometry(2.2, 10, 28, 1, true);

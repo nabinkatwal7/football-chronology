@@ -18,18 +18,21 @@
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Billboard, Html, MeshReflectorMaterial, OrbitControls, Sparkles, Stars } from "@react-three/drei";
+import { Billboard, Html, OrbitControls, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
-import type { Category, Club, TimelineEvent } from "@/lib/types";
+import type { Club, TimelineEvent } from "@/lib/types";
 import { buildTree, hash01, TREE_H, taperedTube, type Limb } from "@/lib/tree";
 import { CATEGORIES, decadeLabel } from "@/lib/utils";
-import { Football } from "./Football";
-import { Trophy } from "./Trophy";
+import { FruitModel } from "./FootballProps";
+import { Floodlight } from "./Stadium";
 import { Confetti } from "./Particles";
 import { Glow, HdriEnv, useOnScreen, useReducedMotion } from "./shared";
 
-const HOME_CAM = new THREE.Vector3(0, 7.5, 23);
-const HOME_TARGET = new THREE.Vector3(0, 6.6, 0);
+// Ground-level, looking up the trunk: a low hero angle. The intro starts close to the base and pulls back.
+const HOME_CAM = new THREE.Vector3(0, 2.6, 27);
+const HOME_TARGET = new THREE.Vector3(0, 7.6, 0);
+const INTRO_CAM = new THREE.Vector3(0, 1.3, 9);
+const INTRO_TARGET = new THREE.Vector3(0, 3.2, 0);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 type Grow = { current: number }; // growth front along the trunk: 0 (seed) .. ~1.2 (fully grown)
@@ -118,32 +121,18 @@ function Limb3D({ curve, radius, grow, start, rate, tubular, radial, bump = 0, v
 
 /* ------------------------------------------------------------------ fruit */
 
-/** One geometry per category for the non-model fruits. */
-function CategoryGeometry({ category }: { category: Category }) {
-  switch (category) {
-    case "stadium":   return <torusGeometry args={[0.3, 0.1, 16, 40]} />;
-    case "manager":   return <coneGeometry args={[0.28, 0.65, 5]} />;
-    case "record":    return <octahedronGeometry args={[0.36]} />;
-    case "rebrand":   return <dodecahedronGeometry args={[0.31]} />;
-    case "financial": return <cylinderGeometry args={[0.3, 0.3, 0.1, 32]} />;
-    case "historic":  return <torusKnotGeometry args={[0.22, 0.075, 80, 12]} />;
-    default:          return <boxGeometry args={[0.42, 0.42, 0.42]} />; // founded
-  }
-}
-
 interface FruitProps {
-  limb: Limb; theme: Club["theme"]; grow: Grow;
+  limb: Limb; club: Club; theme: Club["theme"]; grow: Grow;
   dim: boolean; active: boolean; hovered: boolean; focus: boolean; reduced: boolean;
   onSelect: (id: string) => void; onHover: (id: string | null) => void;
 }
 
-function Fruit({ limb, theme, grow, dim, active, hovered, focus, reduced, onSelect, onHover }: FruitProps) {
+function Fruit({ limb, club, theme, grow, dim, active, hovered, focus, reduced, onSelect, onHover }: FruitProps) {
   const { event } = limb;
   const color = CATEGORIES[event.category].color;
   const group = useRef<THREE.Group>(null!);
   const body = useRef<THREE.Group>(null!);
   const glow = useRef<THREE.MeshBasicMaterial>(null!);
-  const mat = useRef<THREE.MeshStandardMaterial>(null!);
   const label = useRef<HTMLSpanElement>(null);
   const glowMap = useMemo(() => getGlowTexture(), []);
   const phase = useMemo(() => hash01(event.id) * 6.28, [event.id]);
@@ -159,7 +148,6 @@ function Fruit({ limb, theme, grow, dim, active, hovered, focus, reduced, onSele
       body.current.rotation.y += dt * (active ? 1.4 : 0.5);
     }
     if (glow.current) glow.current.opacity = (dim ? 0.08 : active ? 0.85 : hovered ? 0.7 : 0.32) * appear;
-    if (mat.current) mat.current.emissiveIntensity = dim ? 0.08 : active ? 2.2 : hovered ? 1.3 : 0.7;
     if (label.current) label.current.style.opacity = String(appear * (dim ? 0.2 : active || hovered ? 1 : focus ? 0 : 0.8));
   });
 
@@ -178,16 +166,7 @@ function Fruit({ limb, theme, grow, dim, active, hovered, focus, reduced, onSele
         onPointerOut={() => { onHover(null); document.body.style.cursor = ""; }}
         onClick={(e) => { e.stopPropagation(); onSelect(event.id); }}
       >
-        {event.category === "player" ? (
-          <Football radius={0.34} spin={false} />
-        ) : event.category === "trophy" ? (
-          <group scale={0.27} position={[0, 0.27, 0]}><Trophy color={theme.accent} spin={false} emissive={0.5} /></group>
-        ) : (
-          <mesh>
-            <CategoryGeometry category={event.category} />
-            <meshStandardMaterial ref={mat} color={color} emissive={color} emissiveIntensity={0.7} metalness={0.4} roughness={0.2} toneMapped={false} />
-          </mesh>
-        )}
+        <FruitModel category={event.category} club={club} />
         <mesh visible={false}><sphereGeometry args={[0.65, 8, 8]} /></mesh>
       </group>
 
@@ -432,7 +411,7 @@ function Scene({ club, events, matchIds, activeId, onSelect, tour, homeToken, re
 
       {tree.limbs.map((l) => (
         <Fruit
-          key={l.event.id} limb={l} theme={club.theme} grow={grow}
+          key={l.event.id} limb={l} club={club} theme={club.theme} grow={grow}
           dim={!matchIds.has(l.event.id)} active={activeId === l.event.id} hovered={hovered === l.event.id}
           focus={!!activeId} reduced={reduced} onSelect={onSelect} onHover={setHovered}
         />
