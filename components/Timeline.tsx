@@ -1,88 +1,154 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion, useInView, useScroll, useSpring } from "framer-motion";
 import type { Club } from "@/lib/types";
 import { useUI } from "@/lib/store";
 import { decadeOf, getDecades, matchesQuery } from "@/lib/utils";
-import TimelineCard from "./TimelineCard";
 import Filter from "./Filter";
+import EventPanel from "./EventPanel";
 
-// Fixed full-screen 3D "time tunnel" behind the cards (see three/TimelineBackdrop.tsx).
-const TimelineBackdrop = dynamic(() => import("./three/TimelineBackdrop"), { ssr: false });
+// The 3D "Chronoverse" (client-only, lazy). See three/Chronoverse.tsx.
+const Chronoverse = dynamic(() => import("./three/Chronoverse"), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 grid place-items-center text-white/60 animate-pulse">Loading the Chronoverse…</div>,
+});
+
+const TOUR_MS = 5500;
 
 export default function Timeline({ club }: { club: Club }) {
   const { categories, query } = useUI();
   const resetTimeline = useUI((s) => s.resetTimeline);
-  const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef, { margin: "200px 0px 200px 0px" });
+  const setActiveDecade = useUI((s) => s.setActiveDecade);
 
-  // Start each club with clean filters.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [tour, setTour] = useState(false);
+  const [homeToken, setHomeToken] = useState(0);
+  const [zoomEnabled, setZoomEnabled] = useState(false);
+
+  // Clean filters for each club.
   useEffect(() => { resetTimeline(); }, [club.slug, resetTimeline]);
-
-  // Scroll progress through the timeline section → progress bar + spine fill.
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start 30%", "end 70%"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   const allDecades = useMemo(() => getDecades(club.events), [club]);
   const events = useMemo(
     () => club.events.filter((e) => (categories.length === 0 || categories.includes(e.category)) && matchesQuery(e, query)),
     [club, categories, query]
   );
+  const matchIds = useMemo(() => new Set(events.map((e) => e.id)), [events]);
   const visibleDecades = useMemo(() => getDecades(events), [events]);
 
-  // First event id per decade, used as jump-target anchors.
-  const anchors = useMemo(() => {
-    const m = new Map<string, number>();
-    const seen = new Set<number>();
-    events.forEach((e) => {
-      const d = decadeOf(e.year);
-      if (!seen.has(d)) { seen.add(d); m.set(e.id, d); }
-    });
-    return m;
-  }, [events]);
+  const select = useCallback((id: string, fromUser = true) => {
+    const ev = club.events.find((e) => e.id === id);
+    if (!ev) return;
+    setActiveId(id);
+    setActiveDecade(decadeOf(ev.year));
+    if (fromUser) setTour(false);
+  }, [club, setActiveDecade]);
+
+  const close = useCallback(() => { setActiveId(null); setTour(false); setHomeToken((n) => n + 1); }, []);
+
+  // Drop the selection if filters hide it.
+  useEffect(() => { if (activeId && !matchIds.has(activeId)) setActiveId(null); }, [activeId, matchIds]);
+
+  // Position of the active event within the visible (chronological) list; -1 when none/hidden.
+  const index = events.findIndex((e) => e.id === activeId);
+  const step = useCallback((dir: 1 | -1, fromUser = true) => {
+    if (!events.length) return;
+    const i = index < 0 ? (dir === 1 ? 0 : events.length - 1) : (index + dir + events.length) % events.length;
+    select(events[i].id, fromUser);
+  }, [events, index, select]);
+
+  // Guided tour: fly through the visible events in order.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    if (!tour) return;
+    stepRef.current(1, false);
+    const t = setInterval(() => stepRef.current(1, false), TOUR_MS);
+    return () => clearInterval(t);
+  }, [tour]);
 
   const jump = (d: number) => {
-    const id = [...anchors.entries()].find(([, dec]) => dec === d)?.[0];
-    if (id) document.getElementById(`ev-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const first = events.find((e) => decadeOf(e.year) === d);
+    if (first) select(first.id);
   };
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    else if (e.key === "Escape") close();
+  };
+
+  const active = activeId ? club.events.find((e) => e.id === activeId) ?? null : null;
+
   return (
-    <section id="timeline" ref={sectionRef} className="relative z-10 mx-auto max-w-5xl px-4 pt-24" aria-label={`${club.shortName} timeline`}>
-      <TimelineBackdrop events={events} theme={club.theme} active={inView} />
-
-      <motion.div
-        aria-hidden
-        style={{ scaleX: progress }}
-        className="fixed top-14 inset-x-0 h-1 origin-left bg-gradient-to-r from-club to-club-gold z-50"
-      />
-
-      <div className="relative text-center mb-8">
-        <h2 className="font-display text-6xl sm:text-7xl">The Chronology</h2>
-        <p className="text-muted">{events.length} of {club.events.length} milestones</p>
+    <section id="timeline" className="relative z-10 mx-auto max-w-6xl px-4 pt-24" aria-label={`${club.shortName} timeline`}>
+      <div className="text-center mb-8">
+        <h2 className="font-display text-6xl sm:text-7xl">The Chronoverse</h2>
+        <p className="text-muted max-w-2xl mx-auto">
+          {club.shortName}&apos;s history as a galaxy. The badge is the core; time flows outward, and each category is a spiral arm.
+          {" "}{events.length} of {club.events.length} milestones shown.
+        </p>
       </div>
 
       <Filter decades={visibleDecades} allDecades={allDecades} onJump={jump} />
 
-      <div role="status" aria-live="polite" className="sr-only">{events.length} events shown</div>
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label="Interactive 3D timeline. Use left and right arrow keys to move between events, Escape to close."
+        onKeyDown={onKeyDown}
+        onPointerDown={() => setZoomEnabled(true)}
+        onPointerLeave={() => setZoomEnabled(false)}
+        className="relative mt-4 h-[78vh] min-h-[560px] rounded-2xl overflow-hidden border border-white/10 bg-[#05060a] text-white"
+      >
+        <Chronoverse
+          club={club}
+          events={club.events}
+          matchIds={matchIds}
+          activeId={activeId}
+          onSelect={select}
+          tour={tour}
+          homeToken={homeToken}
+          zoomEnabled={zoomEnabled}
+        />
 
-      {events.length === 0 ? (
-        <p className="relative text-center text-muted py-24">No events match your filters.</p>
-      ) : (
-        <div className="relative mt-12">
-          <div aria-hidden className="absolute left-[20px] md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-white/10" />
-          <motion.div
-            aria-hidden
-            style={{ scaleY: progress }}
-            className="absolute left-[20px] md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 origin-top bg-gradient-to-b from-club to-club-gold"
-          />
-          <ol className="space-y-10">
-            {events.map((e, i) => (
-              <TimelineCard key={e.id} event={e} index={i} anchorId={anchors.has(e.id) ? `ev-${e.id}` : undefined} />
-            ))}
-          </ol>
+        {/* Controls */}
+        <div className="absolute top-3 right-3 z-20 flex gap-2">
+          <button
+            onClick={() => setTour((t) => !t)}
+            aria-pressed={tour}
+            className="px-4 py-2 rounded-full text-sm font-semibold bg-club hover:bg-club-light shadow-glow transition"
+          >
+            {tour ? "❚❚ Pause tour" : "▶ Play tour"}
+          </button>
+          <button
+            onClick={close}
+            className="px-4 py-2 rounded-full text-sm backdrop-blur-xl border border-white/15 hover:bg-white/10 transition"
+            style={{ background: "rgba(8,9,14,.7)" }}
+          >
+            ⟲ Overview
+          </button>
         </div>
-      )}
+        <p className="absolute top-3 left-3 z-20 text-xs text-white/60 max-w-[12rem] pointer-events-none">
+          Drag to orbit · click an object · click the scene, then scroll to zoom
+        </p>
+
+        <EventPanel
+          event={active}
+          index={index}
+          total={events.length}
+          onPrev={() => step(-1)}
+          onNext={() => step(1)}
+          onClose={close}
+        />
+      </div>
+
+      {/* Screen-reader / keyboard-friendly list of the same events */}
+      <ul className="sr-only" aria-label="All events in chronological order">
+        {events.map((e) => (
+          <li key={e.id}><button onClick={() => select(e.id)}>{e.year}: {e.title}. {e.description}</button></li>
+        ))}
+      </ul>
     </section>
   );
 }

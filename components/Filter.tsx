@@ -14,7 +14,7 @@ export default function Filter({ decades, allDecades, onJump }: Props) {
   const { categories, query, toggleCategory, clearCategories, setQuery, activeDecade } = useUI();
 
   return (
-    <div className="sticky top-14 z-40 glass rounded-2xl p-3 sm:p-4 space-y-3">
+    <div className="glass rounded-2xl p-3 sm:p-4 space-y-3">
       <div className="flex flex-col sm:flex-row gap-3">
         <label className="flex-1">
           <span className="sr-only">Search events by keyword or year</span>

@@ -47,14 +47,15 @@ export function StudioEnv() {
  * Real stadium HDRI (CC0, Poly Haven) for image-based lighting and, optionally, as the visible
  * background. With `ground`, the photo's floor is projected onto a plane so objects stand on it.
  */
-export function HdriEnv({ file, background = false, ground = false, intensity = 1 }: {
-  file: string; background?: boolean; ground?: boolean; intensity?: number;
+export function HdriEnv({ file, background = false, ground = false, intensity = 1, bgIntensity = 1 }: {
+  file: string; background?: boolean; ground?: boolean; intensity?: number; bgIntensity?: number;
 }) {
   return (
     <Environment
       files={file}
       background={background}
       environmentIntensity={intensity}
+      backgroundIntensity={bgIntensity}
       ground={ground ? { height: 6, radius: 40, scale: 100 } : undefined}
     />
   );

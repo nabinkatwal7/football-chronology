@@ -7,7 +7,7 @@ import type { Club } from "@/lib/types";
 import { Trophy } from "./Trophy";
 import { Football } from "./Football";
 import { Confetti, Starfield } from "./Particles";
-import { Glow, StudioEnv, useOnScreen, useReducedMotion } from "./shared";
+import { Glow, HdriEnv, useOnScreen, useReducedMotion } from "./shared";
 
 function Parallax() {
   useFrame(({ camera, pointer }) => {
@@ -30,7 +30,7 @@ export default function AmbientScene({ club }: { club: Club }) {
         <Suspense fallback={null}>
           <ambientLight intensity={0.5} />
           <directionalLight position={[3, 4, 5]} intensity={2} />
-          <StudioEnv />
+          <HdriEnv file={club.theme.hdri} intensity={0.8} />
           <Float speed={reduced ? 0 : 1.2} floatIntensity={1}>
             <group position={[5.5, -0.5, -2]} scale={0.9}><Trophy color={club.theme.accent} spin={!reduced} /></group>
           </Float>

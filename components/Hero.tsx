@@ -24,7 +24,7 @@ export default function Hero({ club }: { club: Club }) {
   return (
     <section className="relative min-h-screen grid place-items-center overflow-hidden pt-14 text-white bg-[#05060a]">
       <ClubHeroScene club={club} view={view} />
-      <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/45 via-transparent to-black/60" />
+      <div aria-hidden className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
 
       <div className="relative z-10 text-center px-4 pointer-events-none">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex justify-center">

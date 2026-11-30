@@ -15,7 +15,7 @@ export default async function ClubPage({ params }: { params: { club: string } })
       <Hero club={club} />
       <StatsStrip club={club} />
       <AboutCard club={club} />
-      <Timeline club={club} />
+      <Timeline key={club.slug} club={club} />
     </>
   );
 }

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { Club } from "@/lib/types";
 
 /** A floating LED-style scoreboard (canvas texture) showing the club's name, founding year and honours. Always faces the camera. */
-export function Scoreboard({ club, position = [0, 3.1, 0] as [number, number, number] }) {
+export function Scoreboard({ club, position = [0, 3.1, 0] }: { club: Club; position?: [number, number, number] }) {
   const tex = useMemo(() => {
     const W = 1024, H = 384;
     const c = document.createElement("canvas");

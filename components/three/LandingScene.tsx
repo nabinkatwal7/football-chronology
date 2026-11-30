@@ -13,7 +13,7 @@ import { useUI } from "@/lib/store";
 import { Crest3D } from "./Crest3D";
 import { Football } from "./Football";
 import { Confetti, Starfield } from "./Particles";
-import { Glow, StudioEnv, useReducedMotion } from "./shared";
+import { Glow, HdriEnv, useReducedMotion } from "./shared";
 
 function ClubPedestal({ club, position, onSelect, reduced }: {
   club: Club; position: [number, number, number]; onSelect: (slug: string) => void; reduced: boolean;
@@ -94,7 +94,7 @@ export default function LandingScene({ clubs, onSelect }: { clubs: Club[]; onSel
         <Suspense fallback={null}>
           <ambientLight intensity={0.4} />
           <directionalLight position={[3, 5, 6]} intensity={1.5} />
-          <StudioEnv />
+          <HdriEnv file="/hdri/stadium_exterior_2k.hdr" intensity={0.7} />
           <Layout clubs={clubs} onSelect={onSelect} reduced={reduced} />
           <Starfield count={1500} size={starSize} />
           <Glow intensity={1.1} />
