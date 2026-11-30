@@ -42,8 +42,8 @@ function Node({ event, index, theme, reduced }: { event: TimelineEvent; index: n
   useFrame((_, dt) => {
     // Read the active id imperatively so 30+ nodes don't re-render on every scroll step.
     const active = useUI.getState().activeEventId === event.id;
-    group.current.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, active ? 1.7 : 1, 5, dt));
-    if (mat.current) mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, active ? 2.2 : 0.5, 5, dt);
+    group.current.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, active ? 1.3 : 1, 5, dt));
+    if (mat.current) mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, active ? 1.3 : 0.5, 5, dt);
     if (!reduced) { group.current.rotation.y += dt * (active ? 1.2 : 0.4); group.current.rotation.x += dt * 0.15; }
   });
 
