@@ -27,6 +27,7 @@ export interface ClubTheme {
   secondary: string;
   accent: string;       // gold/trim colour
   seatColors: string[]; // palette for the procedural stadium seats
+  hdri: string;         // real stadium HDRI (public/hdri) used for background + reflections
   crest: { style: "stripes" | "band"; initials: string };
 }
 

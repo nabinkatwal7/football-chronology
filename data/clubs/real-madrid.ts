@@ -31,6 +31,7 @@ export const realMadrid: Club = {
     secondary: "#ffffff",
     accent: "#febe10",
     seatColors: ["#f4f4f8", "#e6e6ee", "#ffffff", "#c9b8ff", "#febe10"],
+    hdri: "/hdri/stadium_01_2k.hdr",
     crest: { style: "band", initials: "RM" },
   },
   events: [

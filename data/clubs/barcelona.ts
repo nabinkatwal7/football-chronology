@@ -31,6 +31,7 @@ export const barcelona: Club = {
     secondary: "#004d98",
     accent: "#edbb00",
     seatColors: ["#004d98", "#a50044", "#004d98", "#a50044", "#edbb00"],
+    hdri: "/hdri/stadium_exterior_2k.hdr",
     crest: { style: "stripes", initials: "FCB" },
   },
   events: [

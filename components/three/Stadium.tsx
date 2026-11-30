@@ -39,7 +39,17 @@ function usePitchTexture() {
   }, []);
 }
 
-const ROWS = 26, PER_ROW = 270;
+export const ROWS = 26, PER_ROW = 270;
+
+/** Position of seat `j` in row `r`; shared with Crowd so spectators sit exactly on the seats. */
+export function seatTransform(r: number, j: number): [number, number, number, number] {
+  const k = 1 + r * 0.032;                // rows fan outward
+  const gap = r === 12 ? 0.16 : 0;        // walkway between lower and upper tier
+  const y = 0.12 + r * 0.075 + gap + r * r * 0.0016; // steeper higher up
+  const th = (j / PER_ROW) * Math.PI * 2;
+  const [x, z] = superellipse((PITCH_W / 2 + 0.9) * k, (PITCH_H / 2 + 0.8) * k, th);
+  return [x, y, z, th];
+}
 
 function Seats({ palette }: { palette: string[] }) {
   const ref = useRef<THREE.InstancedMesh>(null!);
@@ -48,12 +58,8 @@ function Seats({ palette }: { palette: string[] }) {
     const pal = palette.map((h) => new THREE.Color(h));
     let i = 0;
     for (let r = 0; r < ROWS; r++) {
-      const k = 1 + r * 0.032;                // rows fan outward
-      const gap = r === 12 ? 0.16 : 0;        // walkway between lower and upper tier
-      const y = 0.12 + r * 0.075 + gap + r * r * 0.0016; // steeper higher up
       for (let j = 0; j < PER_ROW; j++, i++) {
-        const th = (j / PER_ROW) * Math.PI * 2;
-        const [x, z] = superellipse((PITCH_W / 2 + 0.9) * k, (PITCH_H / 2 + 0.8) * k, th);
+        const [x, y, z] = seatTransform(r, j);
         dummy.position.set(x, y, z);
         dummy.lookAt(0, y + 1.2, 0);
         dummy.updateMatrix();
