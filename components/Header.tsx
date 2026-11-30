@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { clubs, getClub } from "@/data/clubs";
 import { useUI } from "@/lib/store";
@@ -11,6 +11,7 @@ import ThemeToggle from "./ThemeToggle";
 // currently in view (the "sticky mini-header"), which TimelineCard writes into the store.
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const params = useParams<{ club?: string }>();
   const club = params?.club ? getClub(params.club) : undefined;
   const decade = useUI((s) => s.activeDecade);
@@ -25,18 +26,17 @@ export default function Header() {
         {club && (
           <>
             <span aria-hidden className="text-muted">/</span>
-            <nav aria-label="Clubs" className="flex gap-1">
-              {clubs.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/${c.slug}`}
-                  aria-current={c.slug === club.slug ? "true" : undefined}
-                  className={cn("px-2.5 py-1 rounded-full text-xs font-semibold transition", c.slug === club.slug ? "bg-club text-white" : "hover:bg-white/10 text-muted")}
-                >
-                  {c.shortName}
-                </Link>
-              ))}
-            </nav>
+            <label className="relative">
+              <span className="sr-only">Switch club</span>
+              <select
+                value={club.slug}
+                onChange={(e) => router.push(`/${e.target.value}`)}
+                className="appearance-none rounded-full bg-club text-white text-xs font-semibold pl-3 pr-7 py-1.5 cursor-pointer max-w-[11rem] truncate"
+              >
+                {clubs.map((c) => <option key={c.slug} value={c.slug} className="text-black">{c.shortName}</option>)}
+              </select>
+              <span aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-white">▾</span>
+            </label>
           </>
         )}
 

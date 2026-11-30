@@ -107,15 +107,15 @@ function Roof({ accent }: { accent: string }) {
   );
 }
 
-export function Floodlight({ position, color }: { position: [number, number, number]; color: string }) {
-  const beam = useRef<THREE.Mesh>(null!);
+export function Floodlight({ position, color, beam = 10, beamOpacity = 0.05 }: { position: [number, number, number]; color: string; beam?: number; beamOpacity?: number }) {
+  const beamRef = useRef<THREE.Mesh>(null!);
   const cone = useMemo(() => {
-    const g = new THREE.ConeGeometry(2.2, 10, 28, 1, true);
-    g.translate(0, -5, 0);          // apex at origin, base 10 units below
+    const g = new THREE.ConeGeometry(beam * 0.22, beam, 28, 1, true);
+    g.translate(0, -beam / 2, 0);   // apex at origin, base `beam` units below
     g.rotateX(-Math.PI / 2);        // beam axis now +Z (so lookAt aims it)
     return g;
-  }, []);
-  useLayoutEffect(() => { beam.current.lookAt(0, 0, 0); }, []);
+  }, [beam]);
+  useLayoutEffect(() => { beamRef.current.lookAt(0, 3, 0); }, []);
   return (
     <group position={position}>
       <mesh position={[0, -position[1] / 2, 0]}>
@@ -127,8 +127,8 @@ export function Floodlight({ position, color }: { position: [number, number, num
         {/* emissive > 1 so the Bloom pass picks it up */}
         <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={4} toneMapped={false} />
       </mesh>
-      <mesh ref={beam} geometry={cone}>
-        <meshBasicMaterial color={color} transparent opacity={0.05} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+      <mesh ref={beamRef} geometry={cone}>
+        <meshBasicMaterial color={color} transparent opacity={beamOpacity} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

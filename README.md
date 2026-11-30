@@ -1,6 +1,6 @@
 # Football Chronicles
 
-Interactive, Three.js-heavy chronologies of real football clubs. Currently **Real Madrid** and **FC Barcelona**.
+Interactive, Three.js-heavy chronologies of real football clubs. Currently **all 20 LaLiga clubs** (2025–26): Real Madrid and Barcelona have long, detailed timelines; the other 18 have curated key milestones.
 Next.js 14 (App Router), Tailwind, React Three Fiber + drei + postprocessing, Framer Motion, Zustand.
 
 ## Run

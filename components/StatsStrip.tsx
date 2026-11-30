@@ -24,10 +24,14 @@ function Counter({ to }: { to: number }) {
 }
 
 export default function StatsStrip({ club }: { club: Club }) {
-  const stats = [{ label: "Years of history", value: new Date().getFullYear() - club.founded }, ...club.honours];
+  const stats = [
+    { label: "Years of history", value: new Date().getFullYear() - club.founded },
+    ...club.honours,
+    ...(club.honours.length < 3 ? [{ label: "Milestones", value: club.events.length }] : []),
+  ];
   return (
     <section aria-label="Club statistics" className="relative z-10 mx-auto max-w-6xl px-4 -mt-10">
-      <dl className="glass rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10">
+      <dl className="glass rounded-2xl grid grid-cols-2 md:grid-flow-col md:auto-cols-fr divide-x divide-white/10">
         {stats.map((s) => (
           <div key={s.label} className="py-6 text-center">
             <dd className="font-display text-5xl text-club-light"><Counter to={s.value} /></dd>

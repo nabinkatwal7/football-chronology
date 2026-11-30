@@ -2,7 +2,7 @@
 /**
  * The Tree of Time.
  *
- * A luminous tree at night, standing over still water. Time is height: the founding is at the
+ * A luminous tree growing from the centre spot of a real stadium at dusk. Time is height: the founding is at the
  * roots, the present is the crown. Each milestone is a branch that sprouts at the height of its
  * year (golden-angle spiral, so nothing overlaps) and bears a glowing fruit: gold cups for titles,
  * real footballs for players, lanterns/gems for everything else.
@@ -13,7 +13,8 @@
  *    tree literally grows up the trunk and branches emerge as the front passes their height.
  *  - A second additive shader overlay draws "sap" veins that flow up the bark.
  *  - ~2,500 leaves are one InstancedMesh (unlit + bloom, so they glow), swaying on the CPU.
- *  - The pool is a MeshReflectorMaterial mirror; fireflies are drei Sparkles; petals drift down.
+ *  - The world is a real stadium HDRI (ground-projected, dimmed to dusk); the tree is planted on the
+ *    centre spot and the pitch markings ripple out as it sprouts. Floodlights, fireflies and petals; cinematic bloom/vignette/grain.
  *  - Camera control is imperative: a Rig damps the camera to a fruit (or home); grabbing the scene cancels it.
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -29,7 +30,7 @@ import { Confetti } from "./Particles";
 import { Glow, HdriEnv, useOnScreen, useReducedMotion } from "./shared";
 
 // Ground-level, looking up the trunk: a low hero angle. The intro starts close to the base and pulls back.
-const HOME_CAM = new THREE.Vector3(0, 2.6, 27);
+const HOME_CAM = new THREE.Vector3(0, 2.6, 23);
 const HOME_TARGET = new THREE.Vector3(0, 7.6, 0);
 const INTRO_CAM = new THREE.Vector3(0, 1.3, 9);
 const INTRO_TARGET = new THREE.Vector3(0, 3.2, 0);
@@ -140,7 +141,7 @@ function Fruit({ limb, club, theme, grow, dim, active, hovered, focus, reduced, 
   useFrame(({ clock }, dt) => {
     const local = clamp01((grow.current - limb.u) * 6);
     const appear = clamp01((local - 0.85) / 0.15);
-    const base = dim ? 0.45 : active ? 1.7 : hovered ? 1.35 : 1;
+    const base = (dim ? 0.45 : active ? 1.6 : hovered ? 1.3 : 1) * 1.35;
     body.current.scale.setScalar(THREE.MathUtils.damp(body.current.scale.x, base * appear + 0.0001, 7, dt));
     if (!reduced) {
       group.current.position.y = limb.end.y + Math.sin(clock.elapsedTime * 1.1 + phase) * 0.07;
@@ -172,7 +173,7 @@ function Fruit({ limb, club, theme, grow, dim, active, hovered, focus, reduced, 
 
       {active && <pointLight color={color} intensity={14} distance={7} />}
 
-      <Html center position={[0, -0.8, 0]} distanceFactor={12} style={{ pointerEvents: "none" }} zIndexRange={[20, 0]}>
+      <Html center position={[0, -0.95, 0]} distanceFactor={19} style={{ pointerEvents: "none" }} zIndexRange={[20, 0]}>
         <span ref={label} className="font-display text-xl leading-none select-none" style={{ color, textShadow: "0 0 10px #000, 0 0 3px #000", opacity: 0 }}>
           {event.year}
         </span>
@@ -261,7 +262,7 @@ function DecadeRing({ d, point, radius, u, grow, accent }: { d: number; point: T
         <torusGeometry args={[radius + 0.08, 0.018, 8, 64]} />
         <meshBasicMaterial color={accent} toneMapped={false} transparent opacity={0.7} />
       </mesh>
-      <Html center position={[radius + 0.75, 0, 0]} distanceFactor={14} style={{ pointerEvents: "none" }} zIndexRange={[10, 0]}>
+      <Html center position={[radius + 0.85, 0, 0]} distanceFactor={20} style={{ pointerEvents: "none" }} zIndexRange={[10, 0]}>
         <span ref={label} className="text-[11px] tracking-[0.25em] text-white select-none" style={{ opacity: 0 }}>{decadeLabel(d)}</span>
       </Html>
     </group>
@@ -282,13 +283,24 @@ function TimeDriver({ time }: { time: Uni }) {
 }
 
 /** Damps the camera and orbit target toward a goal (a fruit, or home); the user grabbing the scene cancels it. */
-function Rig({ focus, token, reduced }: { focus: THREE.Vector3 | null; token: number; reduced: boolean }) {
+function Rig({ focus, token, regrow, reduced }: { focus: THREE.Vector3 | null; token: number; regrow: number; reduced: boolean }) {
   const controls = useThree((s) => s.controls) as any;
   const camera = useThree((s) => s.camera);
   const goal = useRef<{ cam: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const intro = useRef(true); // true while playing the slow opening pull-back
+  const firstRegrow = useRef(true);
+
+  // Replanting restarts the intro shot from beside the seedling.
+  useEffect(() => {
+    if (firstRegrow.current) { firstRegrow.current = false; return; }
+    camera.position.copy(INTRO_CAM);
+    controls?.target.copy(INTRO_TARGET);
+    intro.current = true;
+  }, [regrow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (focus) {
+      intro.current = false;
       const out = new THREE.Vector3(focus.x, 0, focus.z);
       if (out.lengthSq() < 0.01) out.set(0, 0, 1);
       out.normalize();
@@ -308,13 +320,30 @@ function Rig({ focus, token, reduced }: { focus: THREE.Vector3 | null; token: nu
   useFrame((_, dt) => {
     const g = goal.current;
     if (!g || !controls) return;
-    const k = reduced ? 1 : 1 - Math.exp(-dt * 2.6);
+    const k = reduced ? 1 : 1 - Math.exp(-dt * (intro.current ? 0.45 : 2.6));
     camera.position.lerp(g.cam, k);
     controls.target.lerp(g.target, k);
     controls.update();
-    if (camera.position.distanceTo(g.cam) < 0.03 && controls.target.distanceTo(g.target) < 0.03) goal.current = null;
+    if (camera.position.distanceTo(g.cam) < 0.03 && controls.target.distanceTo(g.target) < 0.03) { goal.current = null; intro.current = false; }
   });
   return null;
+}
+
+/** Floodlight masts around the ground (beams reach in toward the tree). */
+const FLOODS: [number, number, number][] = [[-22, 15, -14], [22, 15, -14], [-24, 15, 10], [24, 15, 10]];
+
+/** Centre circle, spot and halfway line: the tree is planted on the centre spot and the markings ripple out as it sprouts. */
+function PitchMarkings({ grow }: { grow: Grow }) {
+  const g = useRef<THREE.Group>(null!);
+  useFrame(() => { g.current.scale.setScalar(clamp01(grow.current * 5) + 0.0001); });
+  const mat = <meshBasicMaterial color="#ffffff" transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />;
+  return (
+    <group ref={g} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh><ringGeometry args={[9.0, 9.2, 128]} />{mat}</mesh>
+      <mesh><circleGeometry args={[0.3, 32]} />{mat}</mesh>
+      <mesh><planeGeometry args={[0.18, 70]} />{mat}</mesh>
+    </group>
+  );
 }
 
 /* ------------------------------------------------------------------ scene */
@@ -362,29 +391,19 @@ function Scene({ club, events, matchIds, activeId, onSelect, tour, homeToken, re
 
   return (
     <>
-      <color attach="background" args={["#03040a"]} />
-      <fog attach="fog" args={["#03040a", 24, 58]} />
-      <ambientLight intensity={0.18} />
-      <directionalLight position={[-10, 16, 8]} intensity={1.3} color="#9db8ff" />
+      {/* The world: a real stadium photo (HDRI) dimmed to dusk, its floor projected so the tree stands on the pitch */}
+      <fog attach="fog" args={["#0a1020", 30, 95]} />
+      <ambientLight intensity={0.22} />
+      <directionalLight position={[-12, 18, 10]} intensity={1.1} color="#a9c1ff" />
       <pointLight position={[0, TREE_H * 0.62, 0]} intensity={14} distance={16} color={club.theme.accent} />
-      <HdriEnv file={club.theme.hdri} intensity={0.3} />
-
-      {/* Sky: stars and a bloom-lit moon */}
-      <Stars radius={90} depth={40} count={2600} factor={4} saturation={0} fade speed={reduced ? 0 : 0.4} />
-      <mesh position={[-34, 30, -46]}>
-        <sphereGeometry args={[3.2, 32, 32]} />
-        <meshBasicMaterial color="#e6eeff" toneMapped={false} />
+      <HdriEnv file={club.theme.hdri} background ground intensity={0.5} bgIntensity={0.14} />
+      {/* The ground-projected skybox ignores backgroundIntensity, so dim it with a dusk-tinted inverted sphere between it and the camera */}
+      <mesh renderOrder={-1}>
+        <sphereGeometry args={[70, 32, 16]} />
+        <meshBasicMaterial color="#060b1c" side={THREE.BackSide} transparent opacity={0.62} depthWrite={false} fog={false} toneMapped={false} />
       </mesh>
-
-      {/* Mirror pool */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.32, 0]}>
-        <circleGeometry args={[34, 96]} />
-        <MeshReflectorMaterial
-          resolution={512} mixBlur={1} mixStrength={9} blur={[300, 100]} roughness={1}
-          depthScale={1.2} minDepthThreshold={0.4} maxDepthThreshold={1.4}
-          color="#0b0e18" metalness={0.6} mirror={0}
-        />
-      </mesh>
+      <PitchMarkings grow={grow} />
+      {FLOODS.map((p, i) => <Floodlight key={i} position={p} color="#fff4d6" beam={30} beamOpacity={0.022} />)}
 
       {/* Trunk, roots, branches, twigs */}
       <Limb3D curve={tree.trunk} radius={rTrunk} grow={grow} start={0} rate={1} tubular={140} radial={24} bump={0.05} veinColor={veinColor} time={time} />
@@ -431,13 +450,13 @@ function Scene({ club, events, matchIds, activeId, onSelect, tour, homeToken, re
         <Confetti colors={petalColors} spread={petalSpread} count={140} size={0.09} animate={!reduced} />
       </group>
 
-      <OrbitControls makeDefault target={HOME_TARGET.toArray()} enableDamping dampingFactor={0.07} enablePan={false} enableZoom={zoomEnabled}
-        minDistance={4} maxDistance={38} maxPolarAngle={Math.PI * 0.51}
+      <OrbitControls makeDefault target={INTRO_TARGET.toArray()} enableDamping dampingFactor={0.07} enablePan={false} enableZoom={zoomEnabled}
+        minDistance={4} maxDistance={38} minPolarAngle={0.35} maxPolarAngle={Math.PI * 0.52}
         autoRotate={!reduced && !activeId && !tour} autoRotateSpeed={0.4} />
       <GrowthDriver grow={grow} token={regrowToken} reduced={reduced} />
       <TimeDriver time={time} />
-      <Rig focus={focus} token={homeToken} reduced={reduced} />
-      <Glow intensity={0.95} threshold={0.62} />
+      <Rig focus={focus} token={homeToken} regrow={regrowToken} reduced={reduced} />
+      <Glow intensity={0.85} threshold={1.15} cinematic />
     </>
   );
 }
@@ -446,7 +465,7 @@ export default function TimeTree(props: Props) {
   const { ref, on } = useOnScreen<HTMLDivElement>();
   return (
     <div ref={ref} className="absolute inset-0">
-      <Canvas dpr={[1, 1.5]} frameloop={on ? "always" : "never"} camera={{ position: HOME_CAM.toArray(), fov: 48, far: 400 }} gl={{ antialias: false }}>
+      <Canvas dpr={[1, 1.5]} frameloop={on ? "always" : "never"} camera={{ position: INTRO_CAM.toArray(), fov: 50, far: 400 }} gl={{ antialias: false }}>
         <Suspense fallback={null}>
           <Scene {...props} />
         </Suspense>
